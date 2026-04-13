@@ -1,354 +1,245 @@
+# FinRobot
 
-# FinRobot: An Open-Source AI Agent Platform for Financial Analysis using Large Language Models
-[![Downloads](https://static.pepy.tech/badge/finrobot)]([https://pepy.tech/project/finrobot](https://pepy.tech/project/finrobot))
-[![Downloads](https://static.pepy.tech/badge/finrobot/week)](https://pepy.tech/project/finrobot)
-[![Join Discord](https://img.shields.io/badge/Discord-Join-blue)](https://discord.gg/trsr8SXpW5)
-[![Python 3.8](https://img.shields.io/badge/python-3.6-blue.svg)](https://www.python.org/downloads/release/python-360/)
-[![PyPI](https://img.shields.io/pypi/v/finrobot.svg)](https://pypi.org/project/finrobot/)
-![License](https://img.shields.io/github/license/AI4Finance-Foundation/finrobot.svg?color=brightgreen)
-![](https://img.shields.io/github/issues-raw/AI4Finance-Foundation/finrobot?label=Issues)
-![](https://img.shields.io/github/issues-closed-raw/AI4Finance-Foundation/finrobot?label=Closed+Issues)
-![](https://img.shields.io/github/issues-pr-raw/AI4Finance-Foundation/finrobot?label=Open+PRs)
-![](https://img.shields.io/github/issues-pr-closed-raw/AI4Finance-Foundation/finrobot?label=Closed+PRs)
+面向金融场景的多智能体（AI Agent）开源平台，支持金融数据抓取、分析推理、报告生成与可视化展示。
 
+本仓库包含两条主线：
 
-<div align="center">
-<img align="center" src=figs/logo_white_background.jpg width="40%"/>
-</div>
+- `finrobot`：Agent 框架与研究实验（Notebook/策略实验）
+- `finrobot_equity`：可落地的股票研报系统（CLI + Web）
 
-**FinRobot** is an AI Agent platform tailored for financial applications, surpassing FinGPT's single-model approach. It unifies multiple AI technologies—including LLMs, reinforcement learning, and quantitative analytics—to power investment research automation, algorithmic trading strategies, and risk assessment, delivering a full-stack intelligent solution for the financial industry.
+---
 
-**Concept of AI Agent**: an AI Agent is an intelligent entity that uses large language models as its brain to perceive its environment, make decisions, and execute actions. Unlike traditional artificial intelligence, AI Agents possess the ability to independently think and utilize tools to progressively achieve given objectives.
+## 1. 项目概览
 
-[Whitepaper of FinRobot](https://arxiv.org/abs/2405.14767)
+FinRobot 将 LLM、金融数据源、任务编排与工具调用结合，目标是构建可执行的金融智能体系统。  
+你可以用它完成：
 
-![Visitors](https://api.visitorbadge.io/api/VisitorHit?user=AI4Finance-Foundation&repo=FinRobot&countColor=%23B17A)
-[![Discord](https://dcbadge.limes.pink/api/server/trsr8SXpW5?v=20260320)](https://discord.gg/trsr8SXpW5)
+- 公司基本面分析与多维指标处理
+- 自动生成股票研究报告（HTML/PDF）
+- 通过 Web 界面提交任务并查看结果
+- 在 Notebook 中快速验证 Agent 工作流
 
-## 🎬 FinRobot Pro — Your Personal AI-Powered Equity Research Assistant
-🌐 https://finrobot.ai/
+---
 
-<div align="center">
-  <a href="https://www.youtube.com/watch?v=ebgPiJINi-k" target="_blank">
-    <img src="https://github.com/user-attachments/assets/de3b9f9c-50aa-49f0-82c6-3d2b938f4670" width="90%" />
-  </a>
-</div>
+## 2. 目录结构
 
-<p align="center">
-  ▶️ Click the image above to watch the demo video, or see the short preview below.
-</p>
-
-A locally-deployed AI assistant that fetches financial data, runs multi-agent LLM analysis, and generates professional equity research reports.
-
-**1. Configure API Keys**
-```bash
-cp finrobot_equity/core/config/config.ini.example finrobot_equity/core/config/config.ini
-```
-Edit `config.ini` with your keys:
-```ini
-[API_KEYS]
-fmp_api_key = YOUR_FMP_API_KEY          # https://financialmodelingprep.com/developer
-openai_api_key = YOUR_OPENAI_API_KEY    # https://platform.openai.com/account/api-keys
-adanos_api_key = YOUR_ADANOS_API_KEY    # Optional: enables Retail Sentiment Insights
-```
-
-**2. One-Command Deploy (Web Interface)**
-```bash
-chmod +x deploy.sh
-./deploy.sh start
-
-#if deploy.sh not working then
-python3 -m venv venv                                                                                                                                           
-source venv/bin/activate
-pip install -r requirements-equity.txt                                                                                                                         
-python run_web_app.py  
-```
-Access at `http://127.0.0.1:8001`
-
-| Command | Description |
-|:---|:---|
-| `./deploy.sh start` | Start the web app (auto-installs dependencies) |
-| `./deploy.sh stop` | Stop the application |
-| `./deploy.sh restart` | Restart the application |
-| `./deploy.sh status` | Check running status |
-
-**3. Or Run via Command Line**
-```bash
-# Step 1: Financial analysis
-python finrobot_equity/core/src/generate_financial_analysis.py \
-    --company-ticker NVDA \
-    --company-name "NVIDIA Corporation" \
-    --config-file finrobot_equity/core/config/config.ini \
-    --peer-tickers AMD INTC \
-    --generate-text-sections
-
-# Step 2: Generate report
-python finrobot_equity/core/src/create_equity_report.py \
-    --company-ticker NVDA \
-    --company-name "NVIDIA Corporation" \
-    --analysis-csv output/NVDA/analysis/financial_metrics_and_forecasts.csv \
-    --ratios-csv output/NVDA/analysis/ratios_raw_data.csv \
-    --config-file finrobot_equity/core/config/config.ini
-```
-
-**Pipeline**:
-1. **Fetch Financial Data**: income statements, balance sheets, cash flows via FMP API
-2. **Process & Forecast**: 3-year financial projections, DCF valuation, peer comparison
-3. **AI Agent Analysis**: 8 specialized agents generate investment thesis, risk assessment, valuation overview, etc.
-4. **Report Generation**: professional multi-page HTML/PDF with 15+ chart types
-
-### Example Reports
-- [NVDA Equity Research Report](https://ai4finance-foundation.github.io/FinRobot/finrobot_equity/core/output/NVDA_Equity_Research_Report.html)
-- [MSFT Equity Research Report](https://ai4finance-foundation.github.io/FinRobot/finrobot_equity/core/output/MSFT_Equity_Research_Report.html)
-- [COP Equity Research Report](https://ai4finance-foundation.github.io/FinRobot/finrobot_equity/core/output/COP_Equity_Research_Report.html)
-- [TSLA Equity Research Report](https://ai4finance-foundation.github.io/FinRobot/finrobot_equity/core/output/TSLA_Equity_Research_Report.html)
-- [META Equity Research Report](https://ai4finance-foundation.github.io/FinRobot/finrobot_equity/core/output/META_Equity_Research_Report.html)
-
-For full documentation, see [finrobot_equity/README.md](finrobot_equity/README.md).
-
-
-## What is FinRobot Pro?
-
-
-https://github.com/user-attachments/assets/93ec0f1e-e28b-4474-a0bf-a79e0c12f0ff
-
-
-[FinRobot Pro](https://finrobot.ai/ ) is an AI-powered equity research platform that automates professional stock analysis using Large Language Models (LLMs) and AI Agents.
-
-**Key Features:**
-
-- **Automated Report Generation** – Generate professional equity research reports instantly
-- **Financial Analysis** – Deep dive into income statements, balance sheets, and cash flows
-- **Valuation Analysis** – P/E ratio, EV/EBITDA multiples, and peer comparison
-- **Risk Assessment** – Comprehensive investment risk evaluation
-
-
-## FinRobot Ecosystem
-<div align="center">
-<img align="center" src="https://github.com/AI4Finance-Foundation/FinRobot/assets/31713746/6b30d9c1-35e5-4d36-a138-7e2769718f62" width="90%"/>
-</div>
-
-### The overall framework of FinRobot is organized into four distinct layers, each designed to address specific aspects of financial AI processing and application:
-1. **Financial AI Agents Layer**: The Financial AI Agents Layer now includes Financial Chain-of-Thought (CoT) prompting, enhancing complex analysis and decision-making capacity. Market Forecasting Agents, Document Analysis Agents, and Trading Strategies Agents utilize CoT to dissect financial challenges into logical steps, aligning their advanced algorithms and domain expertise with the evolving dynamics of financial markets for precise, actionable insights.
-2. **Financial LLMs Algorithms Layer**: The Financial LLMs Algorithms Layer configures and utilizes specially tuned models tailored to specific domains and global market analysis. 
-3. **LLMOps and DataOps Layers**: The LLMOps layer implements a multi-source integration strategy that selects the most suitable LLMs for specific financial tasks, utilizing a range of state-of-the-art models. 
-4. **Multi-source LLM Foundation Models Layer**: This foundational layer supports the plug-and-play functionality of various general and specialized LLMs. 
-
-
-## FinRobot: Agent Workflow
-<div align="center">
-<img align="center" src="https://github.com/AI4Finance-Foundation/FinRobot/assets/31713746/ff8033be-2326-424a-ac11-17e2c9c4983d" width="60%"/>
-</div>
-
-1. **Perception**: This module captures and interprets multimodal financial data from market feeds, news, and economic indicators, using sophisticated techniques to structure the data for thorough analysis.
-
-2. **Brain**: Acting as the core processing unit, this module perceives data from the Perception module with LLMs and utilizes Financial Chain-of-Thought (CoT) processes to generate structured instructions.
-
-3. **Action**: This module executes instructions from the Brain module, applying tools to translate analytical insights into actionable outcomes. Actions include trading, portfolio adjustments, generating reports, or sending alerts, thereby actively influencing the financial environment.
-
-## FinRobot: Smart Scheduler
-<div align="center">
-<img align="center" src="https://github.com/AI4Finance-Foundation/FinRobot/assets/31713746/06fa0b78-ac53-48d3-8a6e-98d15386327e" width="60%"/>
-</div>
-
-The Smart Scheduler is central to ensuring model diversity and optimizing the integration and selection of the most appropriate LLM for each task.
-* **Director Agent**: This component orchestrates the task assignment process, ensuring that tasks are allocated to agents based on their performance metrics and suitability for specific tasks.
-* **Agent Registration**: Manages the registration and tracks the availability of agents within the system, facilitating an efficient task allocation process.
-* **Agent Adaptor**: Tailor agent functionalities to specific tasks, enhancing their performance and integration within the overall system.
-* **Task Manager**: Manages and stores different general and fine-tuned LLMs-based agents tailored for various financial tasks, updated periodically to ensure relevance and efficacy.
-
-## File Structure
-
-The main folder **finrobot** has three subfolders **agents, data_source, functional**. 
-
-```
-FinRobot
-├── finrobot (main folder)
-│   ├── agents
-│   	├── agent_library.py
-│   	└── workflow.py
-│   ├── data_source
-│   	├── finnhub_utils.py
-│   	├── finnlp_utils.py
-│   	├── fmp_utils.py
-│   	├── sec_utils.py
-│   	└── yfinance_utils.py
-│   ├── functional
-│   	├── analyzer.py
-│   	├── charting.py
-│   	├── coding.py
-│   	├── quantitative.py
-│   	├── reportlab.py
-│   	└── text.py
-│   ├── toolkits.py
-│   └── utils.py
-│
-├── configs
-├── experiments
-├── tutorials_beginner (hands-on tutorial)
-│   ├── agent_fingpt_forecaster.ipynb
-│   └── agent_annual_report.ipynb 
-├── tutorials_advanced (advanced tutorials for potential finrobot developers)
-│   ├── agent_trade_strategist.ipynb
-│   ├── agent_fingpt_forecaster.ipynb
-│   ├── agent_annual_report.ipynb 
-│   ├── lmm_agent_mplfinance.ipynb
-│   └── lmm_agent_opt_smacross.ipynb
-├── setup.py
-├── OAI_CONFIG_LIST_sample
-├── config_api_keys_sample
-├── requirements.txt
+```text
+FinRobot-master/
+├── finrobot/                     # 核心 Agent 库（agents/data_source/functional）
+├── finrobot_equity/              # Equity 研报模块（analysis engine + FastAPI web）
+├── tutorials_beginner/           # 入门示例 notebook
+├── tutorials_advanced/           # 进阶示例 notebook
+├── experiments/                  # 实验脚本（投资组合、多因子等）
+├── configs/                      # 配置样例
+├── deploy.sh                     # 一键部署脚本（启动/停止 web）
+├── run_web_app.py                # Web 启动入口
+├── requirements.txt              # 核心依赖
+├── requirements-equity.txt       # Equity 模块依赖
+├── OAI_CONFIG_LIST               # LLM 配置文件（本地）
+├── config_api_keys               # 金融 API 配置文件（本地）
 └── README.md
 ```
 
-## Installation:
+---
 
-**1. (Recommended) Create a new virtual environment**
-```shell
-conda create --name finrobot python=3.10
+## 3. 架构设计
+
+### 3.1 `finrobot` 核心框架
+
+- `agents/`：智能体定义与工作流编排
+- `data_source/`：金融数据接入（如 FMP、Finnhub、SEC、yfinance 等）
+- `functional/`：功能模块（分析、图表、文本、量化）
+- `toolkits.py` / `utils.py`：工具与公共方法
+
+适合二次开发、学术实验、策略原型验证。
+
+### 3.2 `finrobot_equity` 研报系统
+
+包含两层：
+
+- `core/`：分析引擎（拉取数据 -> 计算处理 -> LLM 生成文本 -> 报告渲染）
+- `web_app/`：FastAPI Web 层（任务入口、模板渲染、数据库、管理接口）
+
+核心流水线：
+
+1. `generate_financial_analysis.py` 生成中间分析文件（CSV/JSON/TXT）
+2. `create_equity_report.py` 生成最终 HTML 报告
+3. 可选 `generate_pdf_report.py` 生成 PDF
+
+---
+
+## 4. 环境要求
+
+- Python 3.10（推荐）
+- Linux / macOS / WSL（Windows 建议 WSL）
+- 建议使用虚拟环境（conda 或 venv）
+
+---
+
+## 5. 快速开始（推荐：Equity Web）
+
+### 5.1 创建并激活虚拟环境
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+或：
+
+```bash
+conda create -n finrobot python=3.10 -y
 conda activate finrobot
 ```
-**2. download the FinRobot repo use terminal or download it manually**
-```shell
-git clone https://github.com/AI4Finance-Foundation/FinRobot.git
-cd FinRobot
-```
-**3. install finrobot & dependencies from source or pypi**
 
-get our latest release from pypi
+### 5.2 安装依赖
+
 ```bash
-pip install -U finrobot
+pip install -U pip
+pip install -r requirements-equity.txt
 ```
-or install from this repo directly
-```
+
+如需开发 `finrobot` 核心包：
+
+```bash
 pip install -e .
 ```
-**4. modify OAI_CONFIG_LIST_sample file**
-```shell
-1) rename OAI_CONFIG_LIST_sample to OAI_CONFIG_LIST
-2) remove the four lines of comment within the OAI_CONFIG_LIST file
-3) add your own openai api-key <your OpenAI API key here>
-```
-**5. modify config_api_keys_sample file**
-```shell
-1) rename config_api_keys_sample to config_api_keys
-2) remove the comment within the config_api_keys file
-3) add your own finnhub-api "YOUR_FINNHUB_API_KEY"
-4) add your own financialmodelingprep and sec-api keys "YOUR_FMP_API_KEY" and "YOUR_SEC_API_KEY" (for financial report generation)
-```
-**6. start navigating the tutorials or the demos below:**
-```
-# find these notebooks in tutorials
-1) agent_annual_report.ipynb
-2) agent_fingpt_forecaster.ipynb
-3) agent_trade_strategist.ipynb
-4) lmm_agent_mplfinance.ipynb
-5) lmm_agent_opt_smacross.ipynb
+
+### 5.3 配置 API Key
+
+```bash
+cp finrobot_equity/core/config/config.ini.example finrobot_equity/core/config/config.ini
 ```
 
-## Demos
-### 1. Market Forecaster Agent (Predict Stock Movements Direction)
-Takes a company's ticker symbol, recent basic financials, and market news as input and predicts its stock movements.
+编辑 `finrobot_equity/core/config/config.ini`：
 
-1. Import 
-```python
-import autogen
-from finrobot.utils import get_current_date, register_keys_from_json
-from finrobot.agents.workflow import SingleAssistant
-```
-2. Config
-```python
-# Read OpenAI API keys from a JSON file
-llm_config = {
-    "config_list": autogen.config_list_from_json(
-        "../OAI_CONFIG_LIST",
-        filter_dict={"model": ["gpt-4-0125-preview"]},
-    ),
-    "timeout": 120,
-    "temperature": 0,
-}
-
-# Register FINNHUB API keys
-register_keys_from_json("../config_api_keys")
-```
-3. Run
-```python
-company = "NVDA"
-
-assitant = SingleAssistant(
-    "Market_Analyst",
-    llm_config,
-    # set to "ALWAYS" if you want to chat instead of simply receiving the prediciton
-    human_input_mode="NEVER",
-)
-assitant.chat(
-    f"Use all the tools provided to retrieve information available for {company} upon {get_current_date()}. Analyze the positive developments and potential concerns of {company} "
-    "with 2-4 most important factors respectively and keep them concise. Most factors should be inferred from company related news. "
-    f"Then make a rough prediction (e.g. up/down by 2-3%) of the {company} stock price movement for next week. Provide a summary analysis to support your prediction."
-)
+```ini
+[API_KEYS]
+fmp_api_key = YOUR_FMP_API_KEY
+openai_api_key = YOUR_OPENAI_API_KEY
+adanos_api_key = YOUR_ADANOS_API_KEY  ; 可选
 ```
 
-### 2. Personal AI Equity Research Assistant (Equity Research Report)
-### 3. Trade Strategist Agent with multimodal capabilities
+### 5.4 启动 Web
 
-
-## AI Agent Papers
-
-+ [Stanford University + Microsoft Research] [Agent AI: Surveying the Horizons of Multimodal Interaction](https://arxiv.org/abs/2401.03568)
-+ [Stanford University] [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442)
-+ [Fudan NLP Group] [The Rise and Potential of Large Language Model Based Agents: A Survey](https://arxiv.org/abs/2309.07864)
-+ [Fudan NLP Group] [LLM-Agent-Paper-List](https://github.com/WooooDyy/LLM-Agent-Paper-List)
-+ [Tsinghua University] [Large Language Models Empowered Agent-based Modeling and Simulation: A Survey and Perspectives](https://arxiv.org/abs/2312.11970)
-+ [Renmin University] [A Survey on Large Language Model-based Autonomous Agents](https://arxiv.org/pdf/2308.11432.pdf)
-+ [Nanyang Technological University] [FinAgent: A Multimodal Foundation Agent for Financial Trading: Tool-Augmented, Diversified, and Generalist](https://arxiv.org/abs/2402.18485)
-
-
-## AI Agent Open-Source Frameworks & Tools
-+ [AutoGPT (183k stars)](https://github.com/Significant-Gravitas/AutoGPT): autonomous AI agent platform.
-+ [Dify (134k stars)](https://github.com/langgenius/dify): LLM app development platform with workflow orchestration and RAG.
-+ [LangChain (130k stars)](https://github.com/langchain-ai/langchain): framework for building context-aware LLM applications.
-+ [MetaGPT (65.6k stars)](https://github.com/geekan/MetaGPT): multi-agent framework with role-based collaboration.
-+ [AutoGen (56k stars)](https://github.com/microsoft/autogen): framework for multi-agent LLM applications with tools and human interaction.
-+ [CrewAI (46.6k stars)](https://github.com/joaomdmoura/crewAI): framework for orchestrating collaborative AI agents.
-+ [ChatDev (31.7k stars)](https://github.com/OpenBMB/ChatDev): multi-agent framework for software development tasks.
-+ [FastGPT (27.4k stars)](https://github.com/labring/FastGPT): knowledge-based LLM platform with workflow support.
-+ [Langfuse (23.4k stars)](https://github.com/langfuse/langfuse): open-source LLM observability and evaluation platform.
-+ [BabyAGI (22.2k stars)](https://github.com/yoheinakajima/babyagi): task-driven experimental autonomous agent framework.
-+ [SuperAGI (17.3k stars)](https://github.com/TransformerOptimus/SuperAGI): developer-focused autonomous agent framework.
-+ [CAMEL (16.4k stars)](https://github.com/camel-ai/camel): framework for cooperative and communicative AI agents.
-+ [Bisheng (11.2k stars)](https://github.com/dataelement/bisheng): enterprise open-source LLM application platform.
-
-## Citing FinRobot
+```bash
+chmod +x deploy.sh
+./deploy.sh start
 ```
-@article{yang2024finrobot,
-  title={FinRobot: An Open-Source AI Agent Platform for Financial Applications using Large Language Models},
-  author={Yang, Hongyang and Zhang, Boyu and Wang, Neng and Guo, Cheng and Zhang, Xiaoli and Lin, Likun and Wang, Junlin and Zhou, Tianyu and Guan, Mao and Zhang, Runjia and others},
-  journal={arXiv preprint arXiv:2405.14767},
-  year={2024}
-}
 
-@inproceedings{
-zhou2024finrobot,
-title={FinRobot: {AI} Agent for Equity Research and Valuation with Large Language Models},
-author={Tianyu Zhou and Pinqiao Wang and Yilin Wu and Hongyang Yang},
-booktitle={ICAIF 2024: The 1st Workshop on Large Language Models and Generative AI for Finance},
-year={2024}
-}
+访问：`http://127.0.0.1:8001`
 
+### 5.5 中英文语言切换
 
-@inproceedings{han2024enhancing,
-  title={Enhancing Investment Analysis: Optimizing AI-Agent Collaboration in Financial Research},
-  author={Han, Xuewen and Wang, Neng and Che, Shangkun and Yang, Hongyang and Zhang, Kunpeng and Xu, Sean Xin},
-  booktitle={ICAIF 2024: Proceedings of the 5th ACM International Conference on AI in Finance},
-  pages={538--546},
-  year={2024}
-}
+Web 界面支持中英文切换，点击右上角的 **EN/中** 按钮即可切换语言。语言偏好会自动保存。
+
+---
+
+## 6. 配置国内大模型 API（如阿里云通义）
+
+默认支持 OpenAI API，可通过修改配置文件使用国内大模型：
+
+编辑 `finrobot_equity/core/config/config.ini`：
+
+```ini
+[API_KEYS]
+fmp_api_key = YOUR_FMP_API_KEY
+openai_api_key = YOUR_国内API_KEY
+openai_base_url = https://dashscope.aliyuncs.com/compatible-mode/v1
+openai_model = qwen-plus
 ```
-**Disclaimer**: The codes and documents provided herein are released under the Apache-2.0 license. They should not be construed as financial counsel or recommendations for live trading. It is imperative to exercise caution and consult with qualified financial professionals prior to any trading or investment actions.
 
+常用国内模型配置：
+- **阿里云通义**：base_url: `https://dashscope.aliyuncs.com/compatible-mode/v1`，model: `qwen-plus`
+- **SiliconFlow**：base_url: `https://api.siliconflow.cn/v1`，model: `deepseek-ai/DeepSeek-V2`
+- **DeepSeek**：base_url: `https://api.deepseek.com/v1`，model: `deepseek-chat`
 
-<div align="center">
-<img align="center" width="30%" alt="image" src="https://github.com/AI4Finance-Foundation/FinGPT/assets/31713746/e0371951-1ce1-488e-aa25-0992dafcc139">
-</div>
+常用命令：
 
+```bash
+./deploy.sh status
+./deploy.sh stop
+./deploy.sh restart
+./deploy.sh install
+```
 
+---
+
+## 6. 命令行生成研报（CLI）
+
+### Step 1: 生成财务分析数据
+
+```bash
+python finrobot_equity/core/src/generate_financial_analysis.py \
+  --company-ticker NVDA \
+  --company-name "NVIDIA Corporation" \
+  --config-file finrobot_equity/core/config/config.ini \
+  --peer-tickers AMD INTC \
+  --generate-text-sections
+```
+
+### Step 2: 生成报告
+
+```bash
+python finrobot_equity/core/src/create_equity_report.py \
+  --company-ticker NVDA \
+  --company-name "NVIDIA Corporation" \
+  --analysis-csv output/NVDA/analysis/financial_metrics_and_forecasts.csv \
+  --ratios-csv output/NVDA/analysis/ratios_raw_data.csv \
+  --config-file finrobot_equity/core/config/config.ini
+```
+
+---
+
+## 7. 核心 Agent/Notebook 使用
+
+1. 安装核心依赖：`pip install -e .`
+2. 配置：
+  - `OAI_CONFIG_LIST`（OpenAI 模型配置）
+  - `config_api_keys`（数据源 Key）
+3. 打开教程目录：
+  - `tutorials_beginner/`
+  - `tutorials_advanced/`
+
+---
+
+## 8. 常见问题
+
+### 8.1 启动失败或端口占用
+
+- 查看状态：`./deploy.sh status`
+- 停止旧进程：`./deploy.sh stop`
+- 换端口启动：`WEB_PORT=8002 ./deploy.sh start`
+
+### 8.2 API 报错
+
+- 检查 `config.ini` 是否存在且键名正确
+- 确认 OpenAI/FMP Key 可用、配额与权限正常
+
+### 8.3 依赖冲突
+
+- 删除旧虚拟环境后重建
+- 先升级 pip：`pip install -U pip`
+- 再执行 `pip install -r requirements-equity.txt`
+
+---
+
+## 9. 适用场景
+
+- 自动化股票研究报告
+- 金融多智能体流程验证
+- 教学/研究中的金融 LLM Agent 实验
+- 从 Notebook 原型迁移到 Web 服务
+
+---
+
+## 10. 免责声明
+
+本项目仅用于研究与学习，不构成任何投资建议。  
+金融市场有风险，请在专业人士指导下进行决策。
+
+---
+
+## 11. License
+
+Apache-2.0。详见 `LICENSE`。
